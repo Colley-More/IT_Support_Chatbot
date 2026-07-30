@@ -70,12 +70,6 @@ class ChatbotController extends Controller
             'message'              => $botReply,
         ]);
 
-        // Escalate to a support ticket when the AI couldn't resolve the question
-        if (!empty($result['needs_ticket'])) {
-            session()->flash('ticket_question', $request->message);
-            session()->flash('ticket_message', $botReply);
-        }
-
         return match (Auth::user()->role) {
             'admin' => redirect()->route('admin.chatbot.index'),
             'agent' => redirect()->route('agent.chatbot.index'),

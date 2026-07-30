@@ -48,29 +48,6 @@
 
     <div class="bg-white rounded-xl shadow-lg p-8">
 
-        @if(!empty($question))
-
-            <div class="mb-6 bg-blue-50 border-l-4 border-blue-600 p-4 rounded">
-
-                <h3 class="font-semibold text-blue-900">
-
-                    AI Assistant Escalation
-
-                </h3>
-
-                <p class="text-gray-700 mt-2">
-
-                    The AI assistant could not confidently answer your question.
-
-                    A support ticket has been prepared below. Please review the
-                    information before submitting it.
-
-                </p>
-
-            </div>
-
-        @endif
-
         <form method="POST"
               action="{{ route('user.tickets.store') }}">
 
@@ -126,7 +103,7 @@
                 <input
                     type="text"
                     name="title"
-                    value="{{ old('title', $question ?? '') }}"
+                    value="{{ old('title') }}"
                     class="w-full border rounded-lg px-4 py-3"
                     placeholder="Brief summary of the issue"
                     required>
@@ -148,9 +125,7 @@
                     rows="8"
                     class="w-full border rounded-lg px-4 py-3"
                     placeholder="Describe the issue in detail..."
-                    required>{{ old('description', !empty($question)
-? "The AI assistant could not find a suitable solution.\n\nUser Question:\n\n{$question}\n\nPlease investigate and provide assistance."
-: '') }}</textarea>
+                    required>{{ old('description') }}</textarea>
 
             </div>
 

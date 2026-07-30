@@ -110,51 +110,6 @@
 
         </div>
 
-        <!-- AI Ticket Escalation -->
-
-        @if(session('ticket_question'))
-
-            <div class="border-t bg-yellow-50 p-6">
-
-                <div class="border-l-4 border-yellow-500 bg-white rounded-lg p-5 shadow">
-
-                    <h3 class="text-xl font-bold text-yellow-700">
-
-                        AI Assistant Recommendation
-
-                    </h3>
-
-                    <p class="mt-3 text-gray-700">
-
-                        {{ session('ticket_message') }}
-
-                    </p>
-
-                    <p class="mt-3 text-gray-600">
-
-                        If your issue still isn't resolved, you can create a support ticket so that an IT Support Agent can assist you.
-
-                    </p>
-
-                    <div class="mt-5">
-
-                        <a href="{{ route('user.tickets.create', ['question' => session('ticket_question')]) }}"
-                           class="inline-flex items-center bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg shadow">
-
-                            <i class="fas fa-ticket-alt mr-2"></i>
-
-                            Create Support Ticket
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        @endif
-
         <!-- Chat Input -->
 
         <div class="border-t bg-white p-5">

@@ -19,32 +19,19 @@ class TicketController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view(
-            'user.tickets.index',
-            compact('tickets')
-        );
+        return view('user.tickets.index', compact('tickets'));
     }
 
     /**
      * Show the create ticket form.
-     * Supports AI-generated ticket creation by accepting
-     * ?question= from the chatbot.
      */
-    public function create(Request $request)
+    public function create()
     {
-        $question = $request->query('question');
-
         $categories = TicketCategory::where('is_active', true)
             ->orderBy('name')
             ->get();
 
-        return view(
-            'user.tickets.create',
-            compact(
-                'categories',
-                'question'
-            )
-        );
+        return view('user.tickets.create', compact('categories'));
     }
 
     /**
@@ -53,39 +40,24 @@ class TicketController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-
             'category_id' => 'required|exists:ticket_categories,id',
-
-            'title' => 'required|string|max:255',
-
+            'title'       => 'required|string|max:255',
             'description' => 'required|string',
-
-            'priority' => 'required|in:low,normal,high,critical',
-
+            'priority'    => 'required|in:low,normal,high,critical',
         ]);
 
         Ticket::create([
-
-            'user_id' => Auth::id(),
-
+            'user_id'     => Auth::id(),
             'category_id' => $validated['category_id'],
-
-            'title' => $validated['title'],
-
+            'title'       => $validated['title'],
             'description' => $validated['description'],
-
-            'priority' => $validated['priority'],
-
-            'status' => 'open',
-
+            'priority'    => $validated['priority'],
+            'status'      => 'open',
         ]);
 
         return redirect()
             ->route('user.tickets.index')
-            ->with(
-                'success',
-                'Support ticket submitted successfully.'
-            );
+            ->with('success', 'Support ticket submitted successfully.');
     }
 
     /**
@@ -93,14 +65,8 @@ class TicketController extends Controller
      */
     public function show(Ticket $ticket)
     {
-        abort_if(
-            $ticket->user_id !== Auth::id(),
-            403
-        );
+        abort_if($ticket->user_id !== Auth::id(), 403);
 
-        return view(
-            'user.tickets.show',
-            compact('ticket')
-        );
+        return view('user.tickets.show', compact('ticket'));
     }
 }

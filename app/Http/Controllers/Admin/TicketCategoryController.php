@@ -15,10 +15,7 @@ class TicketCategoryController extends Controller
     {
         $categories = TicketCategory::latest()->paginate(10);
 
-        return view(
-            'admin.ticket-categories.index',
-            compact('categories')
-        );
+        return view('admin.ticket-categories.index', compact('categories'));
     }
 
     /**
@@ -35,23 +32,15 @@ class TicketCategoryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-
-            'name' => 'required|string|max:255|unique:ticket_categories,name',
-
+            'name'        => 'required|string|max:255|unique:ticket_categories,name',
             'description' => 'nullable|string',
-
-            'is_active' => 'nullable|boolean',
-
+            'is_active'   => 'nullable|boolean',
         ]);
 
         TicketCategory::create([
-
-            'name' => $validated['name'],
-
+            'name'        => $validated['name'],
             'description' => $validated['description'],
-
-            'is_active' => $request->boolean('is_active'),
-
+            'is_active'   => $request->boolean('is_active'),
         ]);
 
         return redirect()
@@ -64,10 +53,7 @@ class TicketCategoryController extends Controller
      */
     public function show(TicketCategory $ticketCategory)
     {
-        return view(
-            'admin.ticket-categories.show',
-            compact('ticketCategory')
-        );
+        return view('admin.ticket-categories.show', compact('ticketCategory'));
     }
 
     /**
@@ -75,10 +61,7 @@ class TicketCategoryController extends Controller
      */
     public function edit(TicketCategory $ticketCategory)
     {
-        return view(
-            'admin.ticket-categories.edit',
-            compact('ticketCategory')
-        );
+        return view('admin.ticket-categories.edit', compact('ticketCategory'));
     }
 
     /**
@@ -87,23 +70,15 @@ class TicketCategoryController extends Controller
     public function update(Request $request, TicketCategory $ticketCategory)
     {
         $validated = $request->validate([
-
-            'name' => 'required|string|max:255|unique:ticket_categories,name,' . $ticketCategory->id,
-
+            'name'        => 'required|string|max:255|unique:ticket_categories,name,' . $ticketCategory->id,
             'description' => 'nullable|string',
-
-            'is_active' => 'nullable|boolean',
-
+            'is_active'   => 'nullable|boolean',
         ]);
 
         $ticketCategory->update([
-
-            'name' => $validated['name'],
-
+            'name'        => $validated['name'],
             'description' => $validated['description'],
-
-            'is_active' => $request->boolean('is_active'),
-
+            'is_active'   => $request->boolean('is_active'),
         ]);
 
         return redirect()

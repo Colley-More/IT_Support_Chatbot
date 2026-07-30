@@ -14,18 +14,12 @@ class TicketController extends Controller
      */
     public function index()
     {
-        $tickets = Ticket::with([
-                'user',
-                'category'
-            ])
+        $tickets = Ticket::with(['user', 'category'])
             ->where('agent_id', Auth::id())
             ->latest()
             ->paginate(10);
 
-        return view(
-            'agent.tickets.index',
-            compact('tickets')
-        );
+        return view('agent.tickets.index', compact('tickets'));
     }
 
     /**
@@ -35,15 +29,9 @@ class TicketController extends Controller
     {
         abort_if($ticket->agent_id != Auth::id(), 403);
 
-        $ticket->load([
-            'user',
-            'category'
-        ]);
+        $ticket->load(['user', 'category']);
 
-        return view(
-            'agent.tickets.show',
-            compact('ticket')
-        );
+        return view('agent.tickets.show', compact('ticket'));
     }
 
     /**
@@ -54,20 +42,13 @@ class TicketController extends Controller
         abort_if($ticket->agent_id != Auth::id(), 403);
 
         $request->validate([
-
             'status' => 'required|in:in_progress,resolved',
-
         ]);
 
         $ticket->update([
-
             'status' => $request->status,
-
         ]);
 
-        return back()->with(
-            'success',
-            'Ticket updated successfully.'
-        );
+        return back()->with('success', 'Ticket updated successfully.');
     }
 }

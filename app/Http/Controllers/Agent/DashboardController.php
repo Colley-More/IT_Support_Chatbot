@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Agent;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use App\Models\KnowledgeBaseArticle;
 use App\Models\KnowledgeBaseCategory;
+use App\Models\Ticket;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -16,26 +17,18 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // Dashboard Statistics
         $stats = [
-
             'published_articles' => KnowledgeBaseArticle::where('status', 'published')->count(),
-
-            'categories' => KnowledgeBaseCategory::count(),
-
-            // Sprint 3 placeholders
-            'assigned_tickets' => 'Coming in Sprint 3',
-
-            'resolved_tickets' => 'Coming in Sprint 3',
-
+            'categories'         => KnowledgeBaseCategory::count(),
+            'assigned_tickets'   => Ticket::where('agent_id', $user->id)->count(),
+            'resolved_tickets'   => Ticket::where('agent_id', $user->id)->whereIn('status', ['resolved', 'closed'])->count(),
         ];
 
-        // Latest Published Articles
         $latestArticles = KnowledgeBaseArticle::with('category')
-                            ->where('status', 'published')
-                            ->latest()
-                            ->take(5)
-                            ->get();
+            ->where('status', 'published')
+            ->latest()
+            ->take(5)
+            ->get();
 
         return view('agent.dashboard', compact(
             'user',
