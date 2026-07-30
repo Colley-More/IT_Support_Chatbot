@@ -19,26 +19,25 @@ class SemanticSearchService
         FAQSearchService $faqSearchService,
         KnowledgeBaseSearchService $kbSearchService
     ) {
-        $this->embeddingService = $embeddingService;
+        $this->embeddingService  = $embeddingService;
         $this->similarityService = $similarityService;
-        $this->faqSearchService = $faqSearchService;
-        $this->kbSearchService = $kbSearchService;
+        $this->faqSearchService  = $faqSearchService;
+        $this->kbSearchService   = $kbSearchService;
     }
 
-    
-     // Search both FAQ and Knowledge Base semantically, falling back to keyword search on quota error or weak score.
-
+    /**
+     * Search FAQ and Knowledge Base semantically, falling back to keyword search
+     * when the embedding quota is exceeded or the similarity score is too weak.
+     */
     public function search(string $question): ?array
     {
-        
-         //Step 1. Try Semantic Embedding Vector Search
-        
+        // Attempt vector embedding search
         $questionVector = $this->embeddingService->generate($question);
 
         if ($questionVector) {
-            $embeddings = Embedding::all();
+            $embeddings    = Embedding::all();
             $bestEmbedding = null;
-            $highestScore = 0;
+            $highestScore  = 0;
 
             foreach ($embeddings as $embedding) {
                 $score = $this->similarityService->cosineSimilarity(
@@ -47,7 +46,7 @@ class SemanticSearchService
                 );
 
                 if ($score > $highestScore) {
-                    $highestScore = $score;
+                    $highestScore  = $score;
                     $bestEmbedding = $embedding;
                 }
             }
@@ -56,46 +55,28 @@ class SemanticSearchService
                 if ($bestEmbedding->entity_type === 'faq') {
                     $faq = FAQ::find($bestEmbedding->entity_id);
                     if ($faq) {
-                        return [
-                            'type'  => 'faq',
-                            'data'  => $faq,
-                            'score' => $highestScore,
-                        ];
+                        return ['type' => 'faq', 'data' => $faq, 'score' => $highestScore];
                     }
                 }
 
                 if ($bestEmbedding->entity_type === 'knowledge_base') {
                     $article = KnowledgeBaseArticle::find($bestEmbedding->entity_id);
                     if ($article) {
-                        return [
-                            'type'  => 'knowledge_base',
-                            'data'  => $article,
-                            'score' => $highestScore,
-                        ];
+                        return ['type' => 'knowledge_base', 'data' => $article, 'score' => $highestScore];
                     }
                 }
             }
         }
 
-        
-        // Step 2. Fallback to Keyword Search (if embedding fails/quota hit or score weak)
-        
+        // Keyword fallback (embedding failed, quota hit, or score too weak)
         $faqMatch = $this->faqSearchService->search($question);
         if ($faqMatch) {
-            return [
-                'type'  => 'faq',
-                'data'  => $faqMatch,
-                'score' => 0.5,
-            ];
+            return ['type' => 'faq', 'data' => $faqMatch, 'score' => 0.5];
         }
 
         $kbMatch = $this->kbSearchService->search($question);
         if ($kbMatch) {
-            return [
-                'type'  => 'knowledge_base',
-                'data'  => $kbMatch,
-                'score' => 0.5,
-            ];
+            return ['type' => 'knowledge_base', 'data' => $kbMatch, 'score' => 0.5];
         }
 
         return null;

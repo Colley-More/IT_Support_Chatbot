@@ -5,16 +5,13 @@ namespace App\Services;
 class SimilarityService
 {
     /**
-     * Calculate the Cosine Similarity between two embedding vectors.
+     * Calculate the cosine similarity between two embedding vectors.
      *
-     * Returns:
-     * 1.0  = Identical meaning
-     * 0.0  = Completely unrelated
-     * -1.0 = Opposite direction (rare with embeddings)
+     * Returns 1.0 for identical meaning, 0.0 for unrelated, -1.0 for opposite
+     * direction (rare with embeddings).
      */
     public function cosineSimilarity(array $vectorA, array $vectorB): float
     {
-        // Ensure both vectors have the same dimensions
         if (count($vectorA) !== count($vectorB)) {
             return 0.0;
         }
@@ -24,20 +21,15 @@ class SimilarityService
         $magnitudeB = 0.0;
 
         foreach ($vectorA as $index => $value) {
-
             $bValue = $vectorB[$index];
-
             $dotProduct += $value * $bValue;
-
             $magnitudeA += $value * $value;
-
             $magnitudeB += $bValue * $bValue;
         }
 
         $magnitudeA = sqrt($magnitudeA);
         $magnitudeB = sqrt($magnitudeB);
 
-        // Prevent division by zero
         if ($magnitudeA == 0 || $magnitudeB == 0) {
             return 0.0;
         }
@@ -46,15 +38,10 @@ class SimilarityService
     }
 
     /**
-     * Determine whether a similarity score is acceptable.
+     * Return true if the similarity score meets the minimum threshold.
      *
-     * Recommended thresholds:
-     *
-     * >= 0.90 Excellent
-     * >= 0.85 Very Good
-     * >= 0.80 Good
-     * >= 0.75 Acceptable
-     * < 0.75 No Match
+     * Rough guide: >= 0.90 excellent, >= 0.85 very good, >= 0.80 good,
+     * >= 0.75 acceptable, < 0.75 no match.
      */
     public function passesThreshold(float $score, float $threshold = 0.75): bool
     {

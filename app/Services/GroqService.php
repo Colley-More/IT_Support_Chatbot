@@ -3,16 +3,14 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class GroqService
 {
     /**
-     * Generate an AI response using Groq.
+     * Generate an AI response using Groq (llama-3.3-70b-versatile).
      */
-    public function answer(
-        string $question,
-        string $context
-    ): ?string
+    public function answer(string $question, string $context): ?string
     {
         $apiKey = config('services.groq.key');
 
@@ -44,66 +42,23 @@ Answer:
 PROMPT;
 
         $response = Http::withHeaders([
-
-            'Authorization' => 'Bearer '.$apiKey,
-
-            'Content-Type' => 'application/json',
-
-        ])->timeout(60)
-
-        ->post(
-
-            'https://api.groq.com/openai/v1/chat/completions',
-
-            [
-
-                'model' => 'llama-3.3-70b-versatile',
-
-                'messages' => [
-
-                    [
-
-                        'role' => 'system',
-
-                        'content' =>
-
-                            'You are an IT Support AI Assistant.',
-
-                    ],
-
-                    [
-
-                        'role' => 'user',
-
-                        'content' => $prompt,
-
-                    ],
-
-                ],
-
-                'temperature' => 0.2,
-
-                'max_tokens' => 700,
-
-            ]
-
-        );
-
-        
-         //Debug Errors
-        
+            'Authorization' => 'Bearer ' . $apiKey,
+            'Content-Type'  => 'application/json',
+        ])->timeout(60)->post('https://api.groq.com/openai/v1/chat/completions', [
+            'model'       => 'llama-3.3-70b-versatile',
+            'messages'    => [
+                ['role' => 'system', 'content' => 'You are an IT Support AI Assistant.'],
+                ['role' => 'user',   'content' => $prompt],
+            ],
+            'temperature' => 0.2,
+            'max_tokens'  => 700,
+        ]);
 
         if (!$response->successful()) {
-            \Illuminate\Support\Facades\Log::warning('Groq API request failed: ' . $response->status() . ' - ' . $response->body());
+            Log::warning('Groq API request failed: ' . $response->status() . ' - ' . $response->body());
             return null;
         }
 
-        return data_get(
-
-            $response->json(),
-
-            'choices.0.message.content'
-
-        );
+        return data_get($response->json(), 'choices.0.message.content');
     }
 }

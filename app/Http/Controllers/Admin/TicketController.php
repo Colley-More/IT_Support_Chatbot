@@ -14,18 +14,11 @@ class TicketController extends Controller
      */
     public function index()
     {
-        $tickets = Ticket::with([
-            'user',
-            'agent',
-            'category'
-        ])
-        ->latest()
-        ->paginate(10);
+        $tickets = Ticket::with(['user', 'agent', 'category'])
+            ->latest()
+            ->paginate(10);
 
-        return view(
-            'admin.tickets.index',
-            compact('tickets')
-        );
+        return view('admin.tickets.index', compact('tickets'));
     }
 
     /**
@@ -33,21 +26,14 @@ class TicketController extends Controller
      */
     public function show(Ticket $ticket)
     {
-        $ticket->load([
-            'user',
-            'agent',
-            'category'
-        ]);
+        $ticket->load(['user', 'agent', 'category']);
 
         $agents = User::where('role', 'agent')
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
-        return view(
-            'admin.tickets.show',
-            compact('ticket', 'agents')
-        );
+        return view('admin.tickets.show', compact('ticket', 'agents'));
     }
 
     /**
@@ -56,64 +42,42 @@ class TicketController extends Controller
     public function assignAgent(Request $request, Ticket $ticket)
     {
         $request->validate([
-
             'agent_id' => 'required|exists:users,id',
-
         ]);
 
         $ticket->update([
-
             'agent_id' => $request->agent_id,
-
-            'status' => 'in_progress',
-
+            'status'   => 'in_progress',
         ]);
 
-        return back()->with(
-            'success',
-            'Support agent assigned successfully.'
-        );
+        return back()->with('success', 'Support agent assigned successfully.');
     }
 
     /**
-     * Update ticket.
+     * Update ticket status and priority.
      */
     public function update(Request $request, Ticket $ticket)
     {
         $request->validate([
-
-            'status' => 'required|in:open,in_progress,resolved,closed',
-
+            'status'   => 'required|in:open,in_progress,resolved,closed',
             'priority' => 'required|in:low,normal,high,critical',
-
         ]);
 
         $ticket->update([
-
-            'status' => $request->status,
-
+            'status'   => $request->status,
             'priority' => $request->priority,
-
         ]);
 
-        return back()->with(
-            'success',
-            'Ticket updated successfully.'
-        );
+        return back()->with('success', 'Ticket updated successfully.');
     }
 
     /**
-     * Delete ticket.
+     * Delete a ticket.
      */
     public function destroy(Ticket $ticket)
     {
         $ticket->delete();
 
-        return redirect()
-            ->route('admin.tickets.index')
-            ->with(
-                'success',
-                'Ticket deleted successfully.'
-            );
+        return redirect()->route('admin.tickets.index')->with('success', 'Ticket deleted successfully.');
     }
 }

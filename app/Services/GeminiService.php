@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class GeminiService
 {
@@ -39,41 +40,20 @@ Provide a professional IT support answer.
 PROMPT;
 
         $response = Http::timeout(60)->post($url, [
-
             'contents' => [
-
                 [
-
                     'parts' => [
-
-                        [
-
-                            'text' => $prompt
-
-                        ]
-
-                    ]
-
-                ]
-
-            ]
-
+                        ['text' => $prompt],
+                    ],
+                ],
+            ],
         ]);
 
-        
-         //Debug API Errors
-        
-
         if (!$response->successful()) {
-            \Illuminate\Support\Facades\Log::warning('Gemini API request failed: ' . $response->status() . ' - ' . $response->body());
+            Log::warning('Gemini API request failed: ' . $response->status() . ' - ' . $response->body());
             return null;
         }
 
-        $data = $response->json();
-
-        return data_get(
-            $data,
-            'candidates.0.content.parts.0.text'
-        );
+        return data_get($response->json(), 'candidates.0.content.parts.0.text');
     }
 }
