@@ -61,16 +61,16 @@ class ChatbotService
 
             // Both AI providers failed
             return [
-                'reply'        => "I found a relevant Knowledge Base article, but I couldn't generate an AI response at the moment. You may create a support ticket so an IT support agent can assist you.",
+                'reply'        => "No Answer found please create ticket",
                 'model'        => 'fallback',
                 'context'      => $context,
                 'needs_ticket' => true,
             ];
         }
 
-        // No semantic match found
+        // No semantic or keyword match found
         return [
-            'reply'        => "I couldn't find a relevant answer in the Knowledge Base or FAQs. Would you like to create a support ticket so an IT support agent can assist you?",
+            'reply'        => "No Answer found please create ticket",
             'model'        => 'fallback',
             'context'      => '',
             'needs_ticket' => true,
